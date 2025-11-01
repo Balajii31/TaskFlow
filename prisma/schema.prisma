@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("NEON_DATABASE_URL")
+  // For local development, you can use a local PostgreSQL database
+  // url      = "postgresql://username:password@localhost:5432/taskflow"
+}
+
+model User {
+  id    String     @id @default(cuid())
+  name  String?
+  email String     @unique
+  password String
+  tasks Task[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Task {
+  id        String     @id @default(cuid())
+  title     String
+  description String?
+  category  String     @default("General")
+  priority  String     @default("Medium")
+  completed Boolean    @default(false)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([userId])
+}
